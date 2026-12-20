@@ -3,43 +3,50 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="BgBrush" Color="#111318" />
-        <SolidColorBrush x:Key="CardBrush" Color="#1A1E27" />
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#2B3140" />
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F5F9" />
-        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9BA4B5" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#C9A45C" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#DABA78" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#D9534F" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#3CB371" />
-        <SolidColorBrush x:Key="InputBgBrush" Color="#13161D" />
+        <SolidColorBrush x:Key="BgBrush" Color="#0E1016" />
+        <SolidColorBrush x:Key="HeaderBgBrush" Color="#131620" />
+        <SolidColorBrush x:Key="CardBrush" Color="#161922" />
+        <SolidColorBrush x:Key="CardAltBrush" Color="#1B1F2B" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#292E3D" />
+        <SolidColorBrush x:Key="GoldBrush" Color="#D6B46C" />
+        <SolidColorBrush x:Key="GoldDimBrush" Color="#8C7340" />
+        <SolidColorBrush x:Key="IvoryBtnBrush" Color="#EAE1CE" />
+        <SolidColorBrush x:Key="IvoryBtnTextBrush" Color="#14161D" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F1EA" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9BA3B5" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#E05A5A" />
+        <SolidColorBrush x:Key="DangerBgBrush" Color="#26161A" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#4AC786" />
+        <SolidColorBrush x:Key="SuccessBgBrush" Color="#13251E" />
+        <SolidColorBrush x:Key="InputBgBrush" Color="#10131A" />
 
-        <Style x:Key="RoundedButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#111318" />
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Style x:Key="GoldPrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource IvoryBtnTextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource IvoryBtnBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Padding" Value="20,9" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
+                        <Border x:Name="bd"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8"
+                                CornerRadius="7"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.90" />
+                                <Setter TargetName="bd" Property="Opacity" Value="0.90" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="bd" Property="Opacity" Value="0.40" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -47,16 +54,92 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource RoundedButton}">
+        <Style x:Key="PillButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardAltBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource RoundedButton}">
-            <Setter Property="Foreground" Value="#FFFFFF" />
-            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+        <Style x:Key="DangerOutlineButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.40" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavTabButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Application.Resources>
 </Application>

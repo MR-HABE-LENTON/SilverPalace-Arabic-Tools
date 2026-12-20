@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,12 +6,13 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Json;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 
@@ -19,16 +20,17 @@ namespace SilverPalaceArabicTools
 {
     public partial class MainWindow : Window
     {
-        private const string AppVersion = "1.0.0";
+        private const string AppVersion = "2.0.0";
         private const string RepoUrl = "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools";
+        private const string ReleasesUrl = "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases";
         private const string ManifestUrl = "https://raw.githubusercontent.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/main/manifest.json";
         private const string GameExeRel = @"SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe";
         private const string ReceiptRel = @"SilverPalace\.ar_mod_installed.json";
 
         private static readonly HttpClient Http = CreateHttpClient();
-        
 
         private string _gameRoot = "";
+        private string _ocrBatPath = "";
         private ManifestData _manifest;
         private int _themeMode = 0; // 0 = Auto, 1 = Dark, 2 = Light
         private bool _isBusy = false;
@@ -53,38 +55,96 @@ namespace SilverPalaceArabicTools
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             ApplyTheme();
-            Log("مرحباً بك في أداة تعريب Silver Palace العربية (v" + AppVersion + ").");
+            SelectNavTab(0);
+            SelectModeCard(0);
+            DetectLocalOcr();
+            Log("مرحباً بك في SilverPalaceTools — التعريب العربي (v" + AppVersion + ").");
             AutoDetectGamePath();
             await RefreshStatusAsync();
         }
 
+        private void SelectNavTab(int idx)
+        {
+            PanelMain.Visibility = idx == 0 ? Visibility.Visible : Visibility.Collapsed;
+            PanelCustomize.Visibility = idx == 1 ? Visibility.Visible : Visibility.Collapsed;
+            PanelHelp.Visibility = idx == 2 ? Visibility.Visible : Visibility.Collapsed;
+
+            var gold = (Brush)Application.Current.Resources["GoldBrush"];
+            var primary = (Brush)Application.Current.Resources["TextPrimaryBrush"];
+            var secondary = (Brush)Application.Current.Resources["TextSecondaryBrush"];
+
+            var btns = new[] { TabMainBtn, TabCustomizeBtn, TabHelpBtn };
+            for (int i = 0; i < btns.Length; i++)
+            {
+                btns[i].Foreground = i == idx ? primary : secondary;
+                btns[i].BorderBrush = i == idx ? gold : Brushes.Transparent;
+            }
+        }
+
+        private void SelectModeCard(int mode)
+        {
+            var gold = (Brush)Application.Current.Resources["GoldBrush"];
+            var border = (Brush)Application.Current.Resources["CardBorderBrush"];
+
+            CardMod.BorderBrush = mode == 0 ? gold : border;
+            CardMod.BorderThickness = mode == 0 ? new Thickness(1.5) : new Thickness(1);
+            CardOcr.BorderBrush = mode == 1 ? gold : border;
+            CardOcr.BorderThickness = mode == 1 ? new Thickness(1.5) : new Thickness(1);
+
+            ModStepsCard.Visibility = mode == 0 ? Visibility.Visible : Visibility.Collapsed;
+            OcrStepsCard.Visibility = mode == 1 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void DetectLocalOcr()
+        {
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string[] candidates = new[]
+            {
+                Path.Combine(userProfile, @".gemini\antigravity\scratch\SilverPalace-Arabic\Start_Arabic_Subtitles.bat"),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Start_Arabic_Subtitles.bat")
+            };
+            _ocrBatPath = candidates.FirstOrDefault(File.Exists) ?? "";
+            if (!string.IsNullOrEmpty(_ocrBatPath))
+            {
+                OcrPathStatus.Text = "جاهز للتشغيل: " + _ocrBatPath;
+                OcrBadgeText.Text = "جاهز";
+                LaunchOcrBtn.IsEnabled = true;
+            }
+            else
+            {
+                OcrPathStatus.Text = "سكربت الترجمة العائمة (Start_Arabic_Subtitles.bat) غير موجود محلياً.";
+                OcrBadgeText.Text = "غير متوفر";
+                LaunchOcrBtn.IsEnabled = false;
+            }
+        }
+
         private void ApplyTheme()
         {
-            bool useDark;
-            if (_themeMode == 1) useDark = true;
-            else if (_themeMode == 2) useDark = false;
-            else useDark = IsWindowsDarkMode();
-
-            ThemeButton.Content = _themeMode == 0 ? "المظهر: تلقائي" : (_themeMode == 1 ? "المظهر: داكن" : "المظهر: فاتح");
+            bool useDark = _themeMode == 1 || (_themeMode == 0 && IsWindowsDarkMode());
+            ThemeButton.Content = _themeMode == 0 ? "◐ تلقائي" : (_themeMode == 1 ? "☾ داكن" : "☀ فاتح");
 
             var res = Application.Current.Resources;
             if (useDark)
             {
-                res["BgBrush"] = new SolidColorBrush(Color.FromRgb(0x11, 0x13, 0x18));
-                res["CardBrush"] = new SolidColorBrush(Color.FromRgb(0x1A, 0x1E, 0x27));
-                res["CardBorderBrush"] = new SolidColorBrush(Color.FromRgb(0x2B, 0x31, 0x40));
-                res["TextPrimaryBrush"] = new SolidColorBrush(Color.FromRgb(0xF3, 0xF5, 0xF9));
-                res["TextSecondaryBrush"] = new SolidColorBrush(Color.FromRgb(0x9B, 0xA4, 0xB5));
-                res["InputBgBrush"] = new SolidColorBrush(Color.FromRgb(0x13, 0x16, 0x1D));
+                res["BgBrush"] = new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x16));
+                res["HeaderBgBrush"] = new SolidColorBrush(Color.FromRgb(0x13, 0x16, 0x20));
+                res["CardBrush"] = new SolidColorBrush(Color.FromRgb(0x16, 0x19, 0x22));
+                res["CardAltBrush"] = new SolidColorBrush(Color.FromRgb(0x1B, 0x1F, 0x2B));
+                res["CardBorderBrush"] = new SolidColorBrush(Color.FromRgb(0x29, 0x2E, 0x3D));
+                res["TextPrimaryBrush"] = new SolidColorBrush(Color.FromRgb(0xF4, 0xF1, 0xEA));
+                res["TextSecondaryBrush"] = new SolidColorBrush(Color.FromRgb(0x9B, 0xA3, 0xB5));
+                res["InputBgBrush"] = new SolidColorBrush(Color.FromRgb(0x10, 0x13, 0x1A));
             }
             else
             {
-                res["BgBrush"] = new SolidColorBrush(Color.FromRgb(0xF4, 0xF6, 0xFA));
+                res["BgBrush"] = new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
+                res["HeaderBgBrush"] = new SolidColorBrush(Color.FromRgb(0xEC, 0xEA, 0xE2));
                 res["CardBrush"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
-                res["CardBorderBrush"] = new SolidColorBrush(Color.FromRgb(0xDC, 0xE1, 0xEB));
-                res["TextPrimaryBrush"] = new SolidColorBrush(Color.FromRgb(0x18, 0x1C, 0x24));
-                res["TextSecondaryBrush"] = new SolidColorBrush(Color.FromRgb(0x5B, 0x64, 0x75));
-                res["InputBgBrush"] = new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF7));
+                res["CardAltBrush"] = new SolidColorBrush(Color.FromRgb(0xF3, 0xF1, 0xEA));
+                res["CardBorderBrush"] = new SolidColorBrush(Color.FromRgb(0xDC, 0xD7, 0xC9));
+                res["TextPrimaryBrush"] = new SolidColorBrush(Color.FromRgb(0x18, 0x1B, 0x24));
+                res["TextSecondaryBrush"] = new SolidColorBrush(Color.FromRgb(0x5B, 0x62, 0x72));
+                res["InputBgBrush"] = new SolidColorBrush(Color.FromRgb(0xF2, 0xF0, 0xE8));
             }
 
             try
@@ -129,48 +189,42 @@ namespace SilverPalaceArabicTools
 
             foreach (var path in candidates)
             {
-                if (IsValidGameRoot(path))
-                {
-                    SetGameRoot(path);
-                    return;
-                }
+                if (IsValidGameRoot(path)) { SetGameRoot(path); return; }
             }
-
             SetGameRoot("");
         }
 
         private bool IsValidGameRoot(string path)
         {
-            if (string.IsNullOrWhiteSpace(path)) return false;
-            return File.Exists(Path.Combine(path, GameExeRel));
+            return !string.IsNullOrWhiteSpace(path) && File.Exists(Path.Combine(path, GameExeRel));
         }
 
         private void SetGameRoot(string path)
         {
             _gameRoot = path ?? "";
-            GamePathBox.Text = string.IsNullOrEmpty(_gameRoot) ? "لم يتم تحديد مجلد اللعبة بعد" : _gameRoot;
-
             if (IsValidGameRoot(_gameRoot))
             {
-                PathStatusText.Text = "تم العثور على ملفات اللعبة بنجاح.";
-                PathStatusText.Foreground = (Brush)Application.Current.Resources["SuccessBrush"];
+                string ver = _manifest?.translation?.game_version ?? "1.0.1.16";
+                GamePathLabel.Text = _gameRoot + "  ·  إصدار اللعبة " + ver;
+                Step1Icon.Foreground = (Brush)Application.Current.Resources["GoldBrush"];
             }
             else
             {
-                PathStatusText.Text = "يرجى اختيار مجلد اللعبة الذي يحتوي على مجلد SilverPalace.";
-                PathStatusText.Foreground = (Brush)Application.Current.Resources["DangerBrush"];
+                GamePathLabel.Text = "لم يتم تحديد مجلد اللعبة — اضغط «تغيير المجلد» لاختياره.";
+                Step1Icon.Foreground = (Brush)Application.Current.Resources["DangerBrush"];
             }
-
             UpdateLocalInstallStatus();
             UpdateButtonStates();
         }
 
         private void UpdateLocalInstallStatus()
         {
-            if (!IsValidGameRoot(_gameRoot))
+            bool valid = IsValidGameRoot(_gameRoot);
+            if (!valid)
             {
-                InstalledStatusText.Text = "غير محدد";
-                InstalledDetailText.Text = "اختر مجلد اللعبة أولاً لفحص حالة التعريب.";
+                ModBadgeText.Text = "غير محدد";
+                InstalledBanner.Visibility = Visibility.Collapsed;
+                StepsCounterText.Text = "1/3 خطوات مكتملة";
                 return;
             }
 
@@ -180,36 +234,36 @@ namespace SilverPalaceArabicTools
 
             if (File.Exists(dllPath) && File.Exists(pakPath))
             {
+                string installedVer = _manifest?.translation?.version ?? "1.0.1.16-ar.1";
+                bool updateAvailable = false;
                 if (File.Exists(receiptPath))
                 {
                     try
                     {
                         var rec = JsonHelper.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
-                        InstalledStatusText.Text = "التعريب مثبّت (" + (rec.version ?? "غير معروف") + ")";
-                        InstalledDetailText.Text = "تاريخ التثبيت: " + (rec.installed_at ?? "—");
+                        if (!string.IsNullOrEmpty(rec.version)) installedVer = rec.version;
                         if (_manifest?.translation != null && rec.version != _manifest.translation.version)
-                        {
-                            InstalledDetailText.Text += "\nيتوفر تحديث جديد على GitHub!";
-                            InstallButton.Content = "تحديث التعريب العربي";
-                        }
-                        else
-                        {
-                            InstallButton.Content = "إعادة تثبيت التعريب";
-                        }
-                        return;
+                            updateAvailable = true;
                     }
                     catch { }
                 }
 
-                InstalledStatusText.Text = "التعريب مثبّت (تثبيت يدوي)";
-                InstalledDetailText.Text = "ملفات التعريب موجودة في Win64.";
-                InstallButton.Content = "تحديث التعريب العربي";
+                ModBadgeText.Text = updateAvailable ? "يتوفر تحديث" : "مثبّت";
+                InstalledBanner.Visibility = Visibility.Visible;
+                InstalledHeroTitle.Text = updateAvailable ? "يتوفر تحديث جديد للتعريب العربي" : "تم تثبيت التعريب العربي بنجاح";
+                string countStr = (_manifest?.translation?.string_count ?? 68312).ToString("N0");
+                InstalledHeroSub.Text = "مثبّت " + countStr + " نص · الإصدار " + installedVer + " · اضغط «تشغيل اللعبة» للعب.";
+                StepsCounterText.Text = updateAvailable ? "2/3 خطوات مكتملة" : "3/3 خطوات مكتملة";
+                InstallButton.Content = updateAvailable ? "❖  تحديث المود  ❖" : "❖  إعادة التثبيت  ❖";
+                Step3Title.Text = updateAvailable ? "تحديث مود التعريب العربي" : "مود التعريب مثبّت ومحدّث";
             }
             else
             {
-                InstalledStatusText.Text = "غير مثبّت";
-                InstalledDetailText.Text = "اللعبة حالياً على الملفات الأصلية.";
-                InstallButton.Content = "تثبيت التعريب العربي";
+                ModBadgeText.Text = "غير مثبّت";
+                InstalledBanner.Visibility = Visibility.Collapsed;
+                StepsCounterText.Text = "2/3 خطوات جاهزة";
+                InstallButton.Content = "❖  تثبيت التعريب  ❖";
+                Step3Title.Text = "تثبيت مود التعريب العربي";
             }
         }
 
@@ -218,35 +272,34 @@ namespace SilverPalaceArabicTools
             SetBusy(true);
             try
             {
-                Log("جارٍ جلب أحدث بيانات التعريب من GitHub...");
-                string url = ManifestUrl + "?t=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                string raw = await Http.GetStringAsync(url);
+                Log("جارٍ فحص التحديثات من GitHub...");
+                string raw = await Http.GetStringAsync(ManifestUrl + "?t=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 _manifest = JsonHelper.Deserialize<ManifestData>(raw);
 
                 if (_manifest?.translation != null)
                 {
                     var tr = _manifest.translation;
-                    RemoteVersionText.Text = tr.version + "  (للعبة " + tr.game_version + ")";
-                    string countInfo = tr.string_count > 0 ? "النصوص المترجمة: " + tr.string_count.ToString("N0") + " — " : "";
-                    RemoteNotesText.Text = countInfo + (tr.notes ?? "");
-                    Log("تم تحديث البيانات بنجاح: إصدار التعريب " + tr.version + ".");
-                }
+                    TopVersionPill.Text = "الإصدار v" + AppVersion + " · تعريب " + tr.version;
+                    NavStatsText.Text = "تعريب للعبة " + tr.game_version + " · " + tr.string_count.ToString("N0") + " نص مترجم";
+                    HelpVersionInfo.Text = "إصدار الأداة: v" + AppVersion + "  |  إصدار التعريب: " + tr.version + "  |  للعبة: " + tr.game_version;
+                    Step3Detail.Text = tr.notes ?? "يحمّل أحدث حزمة تعريب من GitHub ويفحص بصمة SHA-256.";
 
-                if (_manifest?.app != null && !string.IsNullOrWhiteSpace(_manifest.app.version) && _manifest.app.version != AppVersion)
-                {
-                    SubtitleText.Text = "يتوفر إصدار أحدث من الأداة: v" + _manifest.app.version + " على GitHub!";
-                    Log("تنبيه: يتوفر إصدار جديد من الأداة (v" + _manifest.app.version + ") على صفحة GitHub.");
+                    bool appOutdated = _manifest.app != null && !string.IsNullOrWhiteSpace(_manifest.app.version) && _manifest.app.version != AppVersion;
+                    StatusPillText.Text = appOutdated ? "يتوفر إصدار أحدث للأداة (v" + _manifest.app.version + ")" : "الأداة والتعريب محدّثان لآخر إصدار";
+                    StatusPillNote.Text = "التعريب " + tr.version + " جاهز من مستودع GitHub.";
+                    Log("تم جلب manifest.json بنجاح: " + tr.version);
                 }
             }
             catch (Exception ex)
             {
-                RemoteVersionText.Text = "تعذّر الاتصال بـ GitHub";
-                RemoteNotesText.Text = "تحقق من اتصال الإنترنت ثم اضغط «تحديث الحالة».";
-                Log("خطأ أثناء جلب manifest.json: " + ex.Message);
+                StatusPillText.Text = "تعذّر الاتصال بـ GitHub";
+                StatusPillNote.Text = "تحقق من الإنترنت ثم اضغط «فحص التحديثات».";
+                Log("خطأ في جلب manifest.json: " + ex.Message);
             }
             finally
             {
-                UpdateLocalInstallStatus();
+                if (IsValidGameRoot(_gameRoot)) SetGameRoot(_gameRoot);
+                else UpdateLocalInstallStatus();
                 SetBusy(false);
             }
         }
@@ -260,7 +313,7 @@ namespace SilverPalaceArabicTools
         {
             if (!IsValidGameRoot(_gameRoot))
             {
-                MessageBox.Show("يرجى اختيار مجلد اللعبة الصحيح أولاً.", "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("يرجى اختيار مجلد اللعبة أولاً.", "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (IsGameRunning())
@@ -279,6 +332,7 @@ namespace SilverPalaceArabicTools
             }
 
             SetBusy(true);
+            ProgressRow.Visibility = Visibility.Visible;
             SetProgress(0);
             string tempDir = Path.Combine(Path.GetTempPath(), "SilverPalaceArabicTools_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
@@ -298,7 +352,7 @@ namespace SilverPalaceArabicTools
                     using (var resp = await Http.GetAsync(f.url, HttpCompletionOption.ResponseHeadersRead))
                     {
                         resp.EnsureSuccessStatusCode();
-                        long? contentLength = resp.Content.Headers.ContentLength;
+                        long? len = resp.Content.Headers.ContentLength;
                         using (var stream = await resp.Content.ReadAsStreamAsync())
                         using (var fs = new FileStream(tmpFile, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
                         {
@@ -309,37 +363,31 @@ namespace SilverPalaceArabicTools
                             {
                                 await fs.WriteAsync(buffer, 0, read);
                                 totalRead += read;
-                                if (contentLength.HasValue && contentLength.Value > 0)
-                                {
-                                    double filePct = (double)totalRead / contentLength.Value;
-                                    double overall = ((i + filePct) / total) * 100.0;
-                                    SetProgress(overall);
-                                }
+                                if (len.HasValue && len.Value > 0)
+                                    SetProgress(((i + (double)totalRead / len.Value) / total) * 100.0);
                             }
                         }
                     }
 
                     if (!string.IsNullOrWhiteSpace(f.sha256))
                     {
-                        string actualHash = ComputeSha256(tmpFile);
-                        if (!string.Equals(actualHash, f.sha256.Trim(), StringComparison.OrdinalIgnoreCase))
-                        {
-                            throw new Exception("فشل التحقق من بصمة SHA-256 للملف " + f.name + "!");
-                        }
+                        string actual = ComputeSha256(tmpFile);
+                        if (!string.Equals(actual, f.sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                            throw new Exception("بصمة SHA-256 غير مطابقة للملف " + f.name + "!");
                         Log("تم التحقق من سلامة الملف " + f.name + " (SHA-256 مطابق).");
                     }
 
-                    string destPath = Path.Combine(_gameRoot, f.target_rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(destPath));
-                    File.Copy(tmpFile, destPath, true);
+                    string dest = Path.Combine(_gameRoot, f.target_rel);
+                    Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                    File.Copy(tmpFile, dest, true);
                     installedPaths.Add(f.target_rel);
                     Log("تم تثبيت: " + f.target_rel);
 
-                    if (!string.IsNullOrWhiteSpace(f.mirror_rel))
+                    if ((MirrorPaksCheck.IsChecked == true) && !string.IsNullOrWhiteSpace(f.mirror_rel))
                     {
-                        string mirrorPath = Path.Combine(_gameRoot, f.mirror_rel);
-                        Directory.CreateDirectory(Path.GetDirectoryName(mirrorPath));
-                        File.Copy(tmpFile, mirrorPath, true);
+                        string mirror = Path.Combine(_gameRoot, f.mirror_rel);
+                        Directory.CreateDirectory(Path.GetDirectoryName(mirror));
+                        File.Copy(tmpFile, mirror, true);
                         installedPaths.Add(f.mirror_rel);
                     }
                 }
@@ -351,21 +399,21 @@ namespace SilverPalaceArabicTools
                     installed_at = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
                     files = installedPaths
                 };
-                string receiptPath = Path.Combine(_gameRoot, ReceiptRel);
-                File.WriteAllText(receiptPath, JsonHelper.Serialize(receipt), Encoding.UTF8);
+                File.WriteAllText(Path.Combine(_gameRoot, ReceiptRel), JsonHelper.Serialize(receipt), Encoding.UTF8);
 
                 SetProgress(100);
-                Log("اكتمل تثبيت التعريب العربي بنجاح! يمكنك تشغيل اللعبة الآن.");
-                MessageBox.Show("تم تثبيت التعريب العربي بنجاح!\nاستمتع بلعبة Silver Palace باللغة العربية.", "اكتمل التثبيت", MessageBoxButton.OK, MessageBoxImage.Information);
+                Log("اكتمل تثبيت التعريب العربي بنجاح!");
+                MessageBox.Show("تم تثبيت التعريب العربي بنجاح!\nاستمتعي بلعبة Silver Palace باللغة العربية.", "اكتمل التثبيت", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 Log("فشل التثبيت: " + ex.Message);
-                MessageBox.Show("حدث خطأ أثناء التثبيت:\n" + ex.Message, "خطأ في التثبيت", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("حدث خطأ أثناء التثبيت:\n" + ex.Message, "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
                 try { Directory.Delete(tempDir, true); } catch { }
+                ProgressRow.Visibility = Visibility.Collapsed;
                 UpdateLocalInstallStatus();
                 SetBusy(false);
             }
@@ -379,45 +427,25 @@ namespace SilverPalaceArabicTools
                 MessageBox.Show("يرجى إغلاق اللعبة أولاً قبل إزالة التعريب.", "اللعبة قيد التشغيل", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            var confirm = MessageBox.Show("هل أنت متأكد من رغبتك في إزالة ملفات التعريب العربي وإرجاع اللعبة للوضع الأصلي؟",
-                "تأكيد الإزالة", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (confirm != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("هل أنت متأكدة من إزالة التعريب العربي وإرجاع اللعبة للملفات الأصلية؟", "تأكيد الإزالة", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
 
             var toRemove = new List<string>
             {
                 @"SilverPalace\Binaries\Win64\xinput1_4.dll",
                 @"SilverPalace\Binaries\Win64\pakchunk99999-ViMod-WindowsClient_99_P.pak",
                 @"SilverPalace\Content\Paks\pakchunk9999-ArMod-WindowsClient_99_P.pak",
+                @"SilverPalace\.vi_mod_installed.json",
                 ReceiptRel
             };
-
-            string receiptPath = Path.Combine(_gameRoot, ReceiptRel);
-            if (File.Exists(receiptPath))
-            {
-                try
-                {
-                    var rec = JsonHelper.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
-                    if (rec?.files != null) toRemove.AddRange(rec.files);
-                }
-                catch { }
-            }
-
             int removed = 0;
             foreach (var rel in toRemove.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 string full = Path.Combine(_gameRoot, rel);
-                if (File.Exists(full))
-                {
-                    File.Delete(full);
-                    removed++;
-                    Log("تم حذف: " + rel);
-                }
+                if (File.Exists(full)) { File.Delete(full); removed++; Log("تم حذف: " + rel); }
             }
-
             UpdateLocalInstallStatus();
-            Log("تمت إزالة التعريب بنجاح (" + removed + " ملف).");
-            MessageBox.Show("تمت إزالة التعريب العربي وإرجاع اللعبة إلى ملفاتها الأصلية.", "تمت الإزالة", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("تمت إزالة التعريب العربي (" + removed + " ملف) وإرجاع اللعبة لوضعها الأصلي.", "تمت الإزالة", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void LaunchButton_Click(object sender, RoutedEventArgs e)
@@ -426,18 +454,21 @@ namespace SilverPalaceArabicTools
             try
             {
                 string exe = Path.Combine(_gameRoot, GameExeRel);
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = exe,
-                    WorkingDirectory = Path.GetDirectoryName(exe),
-                    UseShellExecute = true
-                });
+                Process.Start(new ProcessStartInfo { FileName = exe, WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true });
                 Log("تم تشغيل اللعبة...");
             }
-            catch (Exception ex)
+            catch (Exception ex) { Log("تعذّر تشغيل اللعبة: " + ex.Message); }
+        }
+
+        private void LaunchOcrBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(_ocrBatPath) || !File.Exists(_ocrBatPath)) return;
+            try
             {
-                Log("تعذّر تشغيل اللعبة: " + ex.Message);
+                Process.Start(new ProcessStartInfo { FileName = _ocrBatPath, WorkingDirectory = Path.GetDirectoryName(_ocrBatPath), UseShellExecute = true });
+                Log("تم تشغيل الترجمة العائمة (OCR).");
             }
+            catch (Exception ex) { Log("تعذّر تشغيل الترجمة العائمة: " + ex.Message); }
         }
 
         private void BrowseButton_Click(object sender, RoutedEventArgs e)
@@ -445,44 +476,42 @@ namespace SilverPalaceArabicTools
             using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
             {
                 dlg.Description = "اختر مجلد لعبة Silver Palace (الذي يحتوي على مجلد SilverPalace)";
-                if (!string.IsNullOrEmpty(_gameRoot) && Directory.Exists(_gameRoot))
-                    dlg.SelectedPath = _gameRoot;
-
+                if (!string.IsNullOrEmpty(_gameRoot) && Directory.Exists(_gameRoot)) dlg.SelectedPath = _gameRoot;
                 if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
-                    string selected = dlg.SelectedPath;
-                    if (!IsValidGameRoot(selected))
+                    string sel = dlg.SelectedPath;
+                    if (!IsValidGameRoot(sel))
                     {
-                        string parent = Path.GetDirectoryName(selected);
-                        if (!string.IsNullOrEmpty(parent) && IsValidGameRoot(parent))
-                            selected = parent;
+                        string parent = Path.GetDirectoryName(sel);
+                        if (!string.IsNullOrEmpty(parent) && IsValidGameRoot(parent)) sel = parent;
                     }
-                    SetGameRoot(selected);
+                    SetGameRoot(sel);
                 }
             }
         }
 
-        private async void RefreshButton_Click(object sender, RoutedEventArgs e)
+        private void TabMainBtn_Click(object sender, RoutedEventArgs e) => SelectNavTab(0);
+        private void TabCustomizeBtn_Click(object sender, RoutedEventArgs e) => SelectNavTab(1);
+        private void TabHelpBtn_Click(object sender, RoutedEventArgs e) => SelectNavTab(2);
+        private void CardMod_Click(object sender, MouseButtonEventArgs e) => SelectModeCard(0);
+        private void CardOcr_Click(object sender, MouseButtonEventArgs e) => SelectModeCard(1);
+        private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshStatusAsync();
+        private void ThemeButton_Click(object sender, RoutedEventArgs e) { _themeMode = (_themeMode + 1) % 3; ApplyTheme(); }
+        private void GitHubButton_Click(object sender, RoutedEventArgs e) => OpenUrl(RepoUrl);
+        private void ReleasesButton_Click(object sender, RoutedEventArgs e) => OpenUrl(ReleasesUrl);
+        private void OpenGameFolder_Click(object sender, RoutedEventArgs e) { if (Directory.Exists(_gameRoot)) OpenUrl(_gameRoot); }
+        private void OpenWin64_Click(object sender, RoutedEventArgs e)
         {
-            await RefreshStatusAsync();
+            string p = Path.Combine(_gameRoot, @"SilverPalace\Binaries\Win64");
+            if (Directory.Exists(p)) OpenUrl(p);
         }
 
-        private void ThemeButton_Click(object sender, RoutedEventArgs e)
+        private static void OpenUrl(string target)
         {
-            _themeMode = (_themeMode + 1) % 3;
-            ApplyTheme();
+            try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); } catch { }
         }
 
-        private void GitHubButton_Click(object sender, RoutedEventArgs e)
-        {
-            try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); } catch { }
-        }
-
-        private void SetBusy(bool busy)
-        {
-            _isBusy = busy;
-            UpdateButtonStates();
-        }
+        private void SetBusy(bool busy) { _isBusy = busy; UpdateButtonStates(); }
 
         private void UpdateButtonStates()
         {
@@ -494,22 +523,21 @@ namespace SilverPalaceArabicTools
             RefreshButton.IsEnabled = !_isBusy;
         }
 
-        private void SetProgress(double percent)
+        private void SetProgress(double pct)
         {
             Dispatcher.Invoke(() =>
             {
-                double clamped = Math.Max(0, Math.Min(100, percent));
+                double clamped = Math.Max(0, Math.Min(100, pct));
                 MainProgress.Value = clamped;
                 ProgressLabel.Text = ((int)Math.Round(clamped)) + "%";
             });
         }
 
-        private void Log(string message)
+        private void Log(string msg)
         {
             Dispatcher.Invoke(() =>
             {
-                string line = "[" + DateTime.Now.ToString("HH:mm:ss") + "] " + message + Environment.NewLine;
-                LogBox.AppendText(line);
+                LogBox.AppendText("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + msg + Environment.NewLine);
                 LogBox.ScrollToEnd();
             });
         }
@@ -576,9 +604,7 @@ namespace SilverPalaceArabicTools
         {
             var ser = new DataContractJsonSerializer(typeof(T));
             using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(json)))
-            {
                 return (T)ser.ReadObject(ms);
-            }
         }
 
         public static string Serialize<T>(T obj)

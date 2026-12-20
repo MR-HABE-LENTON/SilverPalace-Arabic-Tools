@@ -1,176 +1,415 @@
 <Window x:Class="SilverPalaceArabicTools.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="أداة تعريب Silver Palace العربية"
-        Height="610" Width="680"
-        MinHeight="560" MinWidth="620"
+        Title="Silver Palace Tools — التعريب العربي"
+        Height="740" Width="880"
+        MinHeight="660" MinWidth="760"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="Segoe UI">
 
-    <Grid Margin="22">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="تعريب لعبة Silver Palace"
-                           FontSize="22" FontWeight="Bold"
-                           Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock x:Name="SubtitleText"
-                           Text="الإصدار 1.0.0 — تحديث تلقائي من GitHub"
-                           FontSize="12.5" Margin="0,3,0,0"
-                           Foreground="{DynamicResource TextSecondaryBrush}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="ThemeButton" Content="المظهر: تلقائي"
-                        Style="{StaticResource SecondaryButton}"
-                        Padding="12,6" FontSize="12" Margin="0,0,8,0"
-                        Click="ThemeButton_Click" />
-                <Button x:Name="RefreshButton" Content="تحديث الحالة"
-                        Style="{StaticResource SecondaryButton}"
-                        Padding="12,6" FontSize="12"
-                        Click="RefreshButton_Click" />
-            </StackPanel>
-        </Grid>
-
-        <Border Grid.Row="1" Background="{DynamicResource CardBrush}"
-                BorderBrush="{DynamicResource CardBorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
-            <StackPanel>
-                <TextBlock Text="مجلد اللعبة" FontSize="13.5" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="GamePathBox" Grid.Column="0"
-                             IsReadOnly="True" FlowDirection="LeftToRight"
-                             Background="{DynamicResource InputBgBrush}"
-                             Foreground="{DynamicResource TextPrimaryBrush}"
-                             BorderBrush="{DynamicResource CardBorderBrush}"
-                             Padding="10,8" FontSize="12.5" VerticalContentAlignment="Center"
-                             Margin="0,0,10,0" />
-                    <Button x:Name="BrowseButton" Grid.Column="1" Content="تغيير المجلد..."
-                            Style="{StaticResource SecondaryButton}"
-                            Padding="14,8" FontSize="12.5"
-                            Click="BrowseButton_Click" />
-                </Grid>
-                <TextBlock x:Name="PathStatusText" Text="جارٍ البحث التلقائي عن مجلد اللعبة..."
-                           FontSize="12" Margin="0,8,0,0"
-                           Foreground="{DynamicResource TextSecondaryBrush}" />
-            </StackPanel>
-        </Border>
-
-        <Border Grid.Row="2" Background="{DynamicResource CardBrush}"
-                BorderBrush="{DynamicResource CardBorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                    <TextBlock Text="الحالة على جهازك" FontSize="12.5"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock x:Name="InstalledStatusText" Text="جارٍ الفحص..."
-                               FontSize="15.5" FontWeight="Bold" Margin="0,4,0,0"
-                               Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock x:Name="InstalledDetailText" Text=""
-                               FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                </StackPanel>
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="أحدث إصدار على GitHub" FontSize="12.5"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock x:Name="RemoteVersionText" Text="جارٍ الاتصال بـ GitHub..."
-                               FontSize="15.5" FontWeight="Bold" Margin="0,4,0,0"
-                               Foreground="{DynamicResource AccentBrush}" />
-                    <TextBlock x:Name="RemoteNotesText" Text=""
-                               FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="3" Background="{DynamicResource CardBrush}"
-                BorderBrush="{DynamicResource CardBorderBrush}"
-                BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,12">
-            <Grid>
+        <Border Grid.Row="0" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#121521" Offset="0.0" />
+                    <GradientStop Color="#181C2B" Offset="0.55" />
+                    <GradientStop Color="#231F1A" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="24,14,24,18">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="سجل العمليات" FontSize="12.5" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
-                <TextBox x:Name="LogBox" Grid.Row="1"
-                         IsReadOnly="True" TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto"
-                         Background="{DynamicResource InputBgBrush}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         BorderBrush="{DynamicResource CardBorderBrush}"
-                         Padding="10" FontSize="12" />
-                <Grid Grid.Row="2" Margin="0,10,0,0">
+
+                <Grid Grid.Row="0" Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ProgressBar x:Name="MainProgress" Grid.Column="0" Height="10"
-                                 Minimum="0" Maximum="100" Value="0"
-                                 Foreground="{DynamicResource AccentBrush}"
-                                 Background="{DynamicResource InputBgBrush}"
-                                 BorderThickness="0" Margin="0,0,10,0" />
-                    <TextBlock x:Name="ProgressLabel" Grid.Column="1" Text="0%"
-                               FontSize="12" VerticalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="26" Height="26" CornerRadius="13" Background="#25211A"
+                                BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1.2" Margin="0,0,8,0">
+                            <TextBlock Text="✦" Foreground="{DynamicResource GoldBrush}" FontSize="13"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="SilverPalaceTools" FontSize="14.5" FontWeight="Bold"
+                                   Foreground="#F7F3EA" VerticalAlignment="Center" />
+                        <TextBlock Text="  ·  التعريب العربي" FontSize="13"
+                                   Foreground="{DynamicResource GoldBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="TopGitHubBtn" Content="GitHub ↗" Style="{StaticResource PillButton}"
+                                Margin="0,0,6,0" Click="GitHubButton_Click" />
+                        <Border Background="{DynamicResource CardAltBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="14" Padding="11,4" Margin="0,0,6,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TopVersionPill" Text="الإصدار v2.0.0 · جارٍ الفحص..." FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                        <Button x:Name="ThemeButton" Content="◐ تلقائي" Style="{StaticResource PillButton}"
+                                Click="ThemeButton_Click" />
+                    </StackPanel>
                 </Grid>
+
+                <StackPanel Grid.Row="1">
+                    <TextBlock Text="✦ مدينة سيلفرنيا · النسخة العربية الرسمية" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource GoldBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="تعريب Silver Palace" FontSize="28" FontWeight="Bold"
+                               Foreground="#F7F3EA" />
+                    <TextBlock Text="الواجهات والقوائم والقصة كاملة باللغة العربية بخط الأندلس المكبّر مع تحديث تلقائي من GitHub."
+                               FontSize="13" Foreground="#A9B1C2" Margin="0,4,0,0" />
+                </StackPanel>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="4" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Button x:Name="InstallButton" Grid.Column="0" Content="تثبيت التعريب العربي"
-                    Style="{StaticResource RoundedButton}" Margin="0,0,8,0"
-                    Click="InstallButton_Click" />
-            <Button x:Name="LaunchButton" Grid.Column="1" Content="تشغيل اللعبة"
-                    Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
-                    Click="LaunchButton_Click" />
-            <Button x:Name="UninstallButton" Grid.Column="2" Content="إزالة التعريب"
-                    Style="{StaticResource DangerButton}"
-                    Click="UninstallButton_Click" />
-        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="18,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button x:Name="TabMainBtn" Content="التعريب" Style="{StaticResource NavTabButton}" Click="TabMainBtn_Click" />
+                    <Button x:Name="TabCustomizeBtn" Content="التخصيص" Style="{StaticResource NavTabButton}" Click="TabCustomizeBtn_Click" />
+                    <Button x:Name="TabHelpBtn" Content="المساعدة" Style="{StaticResource NavTabButton}" Click="TabHelpBtn_Click" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="NavStatsText" Text="جارٍ جلب بيانات التعريب..." FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button x:Name="RefreshButton" Content="فحص التحديثات" Style="{StaticResource PillButton}"
+                            Padding="10,4" FontSize="11.5" Click="RefreshButton_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
-        <Grid Grid.Row="5">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0"
-                       Text="مشروع تعريب غير رسمي للعبة Silver Palace — جميع الملفات تُفحص ببصمة SHA-256."
-                       FontSize="11" VerticalAlignment="Center"
-                       Foreground="{DynamicResource TextSecondaryBrush}" />
-            <Button x:Name="GitHubButton" Grid.Column="1" Content="صفحة المشروع على GitHub"
-                    Style="{StaticResource SecondaryButton}"
-                    Padding="10,4" FontSize="11"
-                    Click="GitHubButton_Click" />
-        </Grid>
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,18">
+            <Grid>
+                <StackPanel x:Name="PanelMain" Visibility="Visible">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Border x:Name="StatusPillBorder" Background="{DynamicResource SuccessBgBrush}"
+                                BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1"
+                                CornerRadius="14" Padding="12,4" Margin="0,0,10,0">
+                            <TextBlock x:Name="StatusPillText" Text="جارٍ التحقق من حالة التحديث..." FontSize="12"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                        </Border>
+                        <TextBlock x:Name="StatusPillNote" Text="" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="✦ اختر طريقة التعريب" FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="   اضغط على أي بطاقة لعرض خطواتها، ويمكن استخدام الطريقتين معاً." FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="CardMod" Grid.Column="0" Background="{DynamicResource CardBrush}"
+                                BorderBrush="{DynamicResource GoldBrush}" BorderThickness="1.5"
+                                CornerRadius="12" Padding="16" Cursor="Hand" MouseLeftButtonDown="CardMod_Click">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="❖ تعريب مباشر داخل اللعبة" FontSize="11.5" Foreground="{DynamicResource GoldBrush}" />
+                                    <Border x:Name="ModBadgeBorder" HorizontalAlignment="Right" Background="{DynamicResource SuccessBgBrush}"
+                                            BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1" CornerRadius="10" Padding="9,2">
+                                        <TextBlock x:Name="ModBadgeText" Text="جارٍ الفحص" FontSize="11" Foreground="{DynamicResource SuccessBrush}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="مود التعريب العربي الكامل" FontSize="17" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                <TextBlock Text="+ تعريب القوائم والمهارات والأدوات والقصة كاملة داخل اللعبة."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="+ مزوّد بخط الأندلس المكبّر (+12%) لوضوح مثالي دون قص النصوص."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="CardOcr" Grid.Column="2" Background="{DynamicResource CardBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                CornerRadius="12" Padding="16" Cursor="Hand" MouseLeftButtonDown="CardOcr_Click">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="❖ ترجمة حوارات الشاشة (اختياري)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Border x:Name="OcrBadgeBorder" HorizontalAlignment="Right" Background="{DynamicResource CardAltBrush}"
+                                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="9,2">
+                                        <TextBlock x:Name="OcrBadgeText" Text="متاح محلياً" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="الترجمة العائمة (OCR)" FontSize="17" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                <TextBlock Text="+ يقرأ الحوارات من الشاشة مباشرة دون تعديل أي ملف داخل اللعبة."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="+ مرتبط مباشرة بسكربت الترجمة الفورية المحلي على جهازك."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border x:Name="ModStepsCard" Background="{DynamicResource CardBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <TextBlock Text="خطوات التثبيت  ·  مود التعريب العربي" FontSize="15" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock x:Name="StepsCounterText" HorizontalAlignment="Right" Text="جارٍ الفحص..." FontSize="12"
+                                           Foreground="{DynamicResource GoldBrush}" />
+                            </Grid>
+
+                            <Border x:Name="InstalledBanner" Background="{DynamicResource CardAltBrush}"
+                                    BorderBrush="{DynamicResource GoldDimBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="44" Height="44" CornerRadius="22" BorderBrush="{DynamicResource GoldBrush}"
+                                            BorderThickness="2" Background="#1E1C16" Margin="0,0,14,0">
+                                        <TextBlock Text="✓" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="InstalledHeroTitle" Text="تم تثبيت التعريب العربي بنجاح" FontSize="17"
+                                                   FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="InstalledHeroSub" Text="" FontSize="12.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Step1Icon" Grid.Column="0" Text="◆" FontSize="16" Foreground="{DynamicResource GoldBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,10,0">
+                                    <TextBlock Text="مجلد اللعبة" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="GamePathLabel" Text="جارٍ البحث التلقائي..." FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button x:Name="BrowseButton" Grid.Column="2" Content="تغيير المجلد" Style="{StaticResource PillButton}"
+                                        Padding="14,6" Click="BrowseButton_Click" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Step2Icon" Grid.Column="0" Text="◆" FontSize="16" Foreground="{DynamicResource GoldBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
+                                    <TextBlock Text="ضبط لغة النصوص داخل اللعبة على English" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="يعمل التعريب تلقائياً فوق حزمة النصوص الإنجليزية دون المساس بملفات اللعبة الأصلية." FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Step3Icon" Grid.Column="0" Text="◆" FontSize="16" Foreground="{DynamicResource GoldBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,10,0">
+                                    <TextBlock x:Name="Step3Title" Text="تثبيت / تحديث مود التعريب العربي" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="Step3Detail" Text="يحمّل أحدث حزمة تعريب من GitHub ويفحص بصمة SHA-256 تلقائياً." FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button x:Name="InstallButton" Grid.Column="2" Content="❖  تثبيت التعريب  ❖" Style="{StaticResource GoldPrimaryButton}"
+                                        Click="InstallButton_Click" />
+                            </Grid>
+
+                            <Grid x:Name="ProgressRow" Margin="32,0,0,12" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar x:Name="MainProgress" Grid.Column="0" Height="8" Minimum="0" Maximum="100" Value="0"
+                                             Foreground="{DynamicResource GoldBrush}" Background="{DynamicResource InputBgBrush}" BorderThickness="0" Margin="0,0,10,0" />
+                                <TextBlock x:Name="ProgressLabel" Grid.Column="1" Text="0%" FontSize="11.5" Foreground="{DynamicResource GoldBrush}" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="◈" FontSize="16" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,10,0">
+                                    <TextBlock Text="تشغيل اللعبة والاستمتاع" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="يظهر التعريب العربي مباشرة عند تشغيل اللعبة." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button x:Name="LaunchButton" Grid.Column="2" Content="❖  تشغيل اللعبة  ❖" Style="{StaticResource GoldPrimaryButton}"
+                                        Click="LaunchButton_Click" />
+                            </Grid>
+
+                            <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                                <Grid>
+                                    <TextBlock Text="لا تريدين استخدام التعريب حالياً؟ الإزالة تعيد اللعبة لملفاتها الأصلية بالكامل."
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <Button x:Name="UninstallButton" HorizontalAlignment="Right" Content="إزالة التعريب"
+                                            Style="{StaticResource DangerOutlineButton}" Click="UninstallButton_Click" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="OcrStepsCard" Background="{DynamicResource CardBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Margin="0,0,0,14" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="الترجمة العائمة الفورية (OCR)" FontSize="15.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                            <TextBlock Text="تقوم هذه الأداة بقراءة نصوص الحوارات على الشاشة وعرض ترجمتها العربية فوق اللعبة دون تعديل أي ملف."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                            <Grid>
+                                <TextBlock x:Name="OcrPathStatus" Text="جارٍ البحث عن سكربت الترجمة العائمة..." FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <Button x:Name="LaunchOcrBtn" HorizontalAlignment="Right" Content="❖  تشغيل الترجمة العائمة  ❖"
+                                        Style="{StaticResource GoldPrimaryButton}" Click="LaunchOcrBtn_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border CornerRadius="12" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Padding="18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#151824" Offset="0.0" />
+                                <GradientStop Color="#1C1A18" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel>
+                            <TextBlock Text="مشروع التعريب العربي المفتوح" FontSize="11" FontWeight="Bold"
+                                       Foreground="{DynamicResource GoldBrush}" Margin="0,0,0,2" />
+                            <TextBlock Text="SilverPalace-Arabic-Tools على GitHub" FontSize="15.5" FontWeight="Bold"
+                                       Foreground="#F7F3EA" Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Style="{StaticResource PillButton}" Padding="10,10" Click="GitHubButton_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="مستودع GitHub ↗" FontWeight="Bold" FontSize="12.5" />
+                                        <TextBlock Text="الكود المصدري والمشروع" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Style="{StaticResource PillButton}" Padding="10,10" Click="ReleasesButton_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="الإصدارات ↗" FontWeight="Bold" FontSize="12.5" />
+                                        <TextBlock Text="تحميل أحدث النسخ" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="4" Style="{StaticResource PillButton}" Padding="10,10" Click="OpenGameFolder_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="مجلد اللعبة ↗" FontWeight="Bold" FontSize="12.5" />
+                                        <TextBlock Text="فتح مسار Silver Palace" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="6" Style="{StaticResource PillButton}" Padding="10,10" Click="TabHelpBtn_Click">
+                                    <StackPanel>
+                                        <TextBlock Text="سجل العمليات" FontWeight="Bold" FontSize="12.5" />
+                                        <TextBlock Text="تفاصيل التثبيت والفحص" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="PanelCustomize" Visibility="Collapsed">
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="✦ معاينة الخط العربي داخل اللعبة" FontSize="15.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource GoldBrush}" Margin="0,0,0,6" />
+                            <TextBlock Text="حزمة التعريب الحالية مدمج بها خط الأندلس المكبّر بنسبة +12% والمضبوط هندسياً لمحرك Unreal Engine 5."
+                                       FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14" />
+                            <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource GoldDimBrush}"
+                                    BorderThickness="1" CornerRadius="10" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="المحقق في مدينة سيلفرنيا الليلة — هل أنت مستعد لكشف اللغز؟"
+                                               FontFamily="Andalus, Traditional Arabic, Segoe UI" FontSize="24"
+                                               Foreground="#F5EFE0" TextWrapping="Wrap" />
+                                    <TextBlock Text="خط الأندلس (+12%) · محفوظ الأبعاد الرأسية (hhea / OS/2) لمنع قص الحروف في مربعات الحوار."
+                                               FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="✦ خيارات إضافية" FontSize="15.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                            <CheckBox x:Name="MirrorPaksCheck" IsChecked="True" Content="تثبيت نسخة احتياطية إضافية في Content\Paks تلقائياً مع التثبيت في Win64"
+                                      Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Content="تبديل المظهر (تلقائي / داكن / فاتح)" Style="{StaticResource PillButton}"
+                                        Padding="14,7" Click="ThemeButton_Click" Margin="0,0,10,0" />
+                                <Button Content="فتح مجلد Win64" Style="{StaticResource PillButton}"
+                                        Padding="14,7" Click="OpenWin64_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="PanelHelp" Visibility="Collapsed">
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="✦ الإصدار والتحديثات" FontSize="15.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                            <TextBlock x:Name="HelpVersionInfo" Text="الإصدار v2.0.0" FontSize="13"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="فحص التحديثات الآن" Style="{StaticResource GoldPrimaryButton}"
+                                        Click="RefreshButton_Click" Margin="0,0,10,0" />
+                                <Button Content="إزالة التعريب بالكامل" Style="{StaticResource DangerOutlineButton}"
+                                        Click="UninstallButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="✦ سجل العمليات التفصيلي" FontSize="14.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                            <TextBox x:Name="LogBox" Height="220" IsReadOnly="True" TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderBrush="{DynamicResource CardBorderBrush}"
+                                     Padding="10" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
     </Grid>
 </Window>
