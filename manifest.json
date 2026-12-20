@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-20T05:00:00Z",
+  "app": {
+    "version": "1.0.0",
+    "notes": "الإصدار الأول من أداة التعريب العربية للعبة Silver Palace بواجهة عربية كاملة (RTL) ودعم الوضع الداكن والتحديث التلقائي من GitHub.",
+    "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/latest/download/SilverPalace-Arabic-Tools.exe",
+    "sha256": ""
+  },
+  "translation": {
+    "version": "1.0.1.16-ar.1",
+    "game_version": "1.0.1.16",
+    "string_count": 68312,
+    "total_rows": 71850,
+    "notes": "تعريب كامل متوافق مع تحديث اللعبة 1.0.1.16 مع خط الأندلس المكبّر بنسبة 12% لوضوح القراءة دون قص النصوص.",
+    "files": [
+      {
+        "name": "xinput1_4.dll",
+        "target_rel": "SilverPalace\\Binaries\\Win64\\xinput1_4.dll",
+        "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/download/v1.0.1.16-ar.1/xinput1_4.dll",
+        "sha256": "d09e6c77ac370d684b064a6afb1265a558b980dc2f422cbd1e91ee9e19b8c18a"
+      },
+      {
+        "name": "pakchunk99999-ViMod-WindowsClient_99_P.pak",
+        "target_rel": "SilverPalace\\Binaries\\Win64\\pakchunk99999-ViMod-WindowsClient_99_P.pak",
+        "mirror_rel": "SilverPalace\\Content\\Paks\\pakchunk9999-ArMod-WindowsClient_99_P.pak",
+        "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/download/v1.0.1.16-ar.1/pakchunk99999-ViMod-WindowsClient_99_P.pak",
+        "sha256": ""
+      }
+    ]
+  }
+}
