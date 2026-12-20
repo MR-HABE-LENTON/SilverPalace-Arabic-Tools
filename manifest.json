@@ -4,8 +4,8 @@
   "app": {
     "version": "1.0.0",
     "notes": "الإصدار الأول من أداة التعريب العربية للعبة Silver Palace بواجهة عربية كاملة (RTL) ودعم الوضع الداكن والتحديث التلقائي من GitHub.",
-    "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/latest/download/SilverPalace-Arabic-Tools.exe",
-    "sha256": ""
+    "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/download/v1.0.1.16-ar.1/SilverPalace-Arabic-Tools.exe",
+    "sha256": "9803833d67e970711a1bf026a4c238ff41c941a2b606ebb005c9145c0ce05a6a"
   },
   "translation": {
     "version": "1.0.1.16-ar.1",
@@ -25,7 +25,7 @@
         "target_rel": "SilverPalace\\Binaries\\Win64\\pakchunk99999-ViMod-WindowsClient_99_P.pak",
         "mirror_rel": "SilverPalace\\Content\\Paks\\pakchunk9999-ArMod-WindowsClient_99_P.pak",
         "url": "https://github.com/MR-HABE-LENTON/SilverPalace-Arabic-Tools/releases/download/v1.0.1.16-ar.1/pakchunk99999-ViMod-WindowsClient_99_P.pak",
-        "sha256": ""
+        "sha256": "c7b439512d0c83b2248683bc4a3202921de9ec1b7c9ba1976745224a07b3d6ca"
       }
     ]
   }

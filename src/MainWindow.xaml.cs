@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,7 +9,8 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Script.Serialization;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -25,7 +26,7 @@ namespace SilverPalaceArabicTools
         private const string ReceiptRel = @"SilverPalace\.ar_mod_installed.json";
 
         private static readonly HttpClient Http = CreateHttpClient();
-        private readonly JavaScriptSerializer _json = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
+        
 
         private string _gameRoot = "";
         private ManifestData _manifest;
@@ -183,7 +184,7 @@ namespace SilverPalaceArabicTools
                 {
                     try
                     {
-                        var rec = _json.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
+                        var rec = JsonHelper.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
                         InstalledStatusText.Text = "التعريب مثبّت (" + (rec.version ?? "غير معروف") + ")";
                         InstalledDetailText.Text = "تاريخ التثبيت: " + (rec.installed_at ?? "—");
                         if (_manifest?.translation != null && rec.version != _manifest.translation.version)
@@ -220,7 +221,7 @@ namespace SilverPalaceArabicTools
                 Log("جارٍ جلب أحدث بيانات التعريب من GitHub...");
                 string url = ManifestUrl + "?t=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 string raw = await Http.GetStringAsync(url);
-                _manifest = _json.Deserialize<ManifestData>(raw);
+                _manifest = JsonHelper.Deserialize<ManifestData>(raw);
 
                 if (_manifest?.translation != null)
                 {
@@ -351,7 +352,7 @@ namespace SilverPalaceArabicTools
                     files = installedPaths
                 };
                 string receiptPath = Path.Combine(_gameRoot, ReceiptRel);
-                File.WriteAllText(receiptPath, _json.Serialize(receipt), Encoding.UTF8);
+                File.WriteAllText(receiptPath, JsonHelper.Serialize(receipt), Encoding.UTF8);
 
                 SetProgress(100);
                 Log("اكتمل تثبيت التعريب العربي بنجاح! يمكنك تشغيل اللعبة الآن.");
@@ -396,7 +397,7 @@ namespace SilverPalaceArabicTools
             {
                 try
                 {
-                    var rec = _json.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
+                    var rec = JsonHelper.Deserialize<InstallReceipt>(File.ReadAllText(receiptPath, Encoding.UTF8));
                     if (rec?.files != null) toRemove.AddRange(rec.files);
                 }
                 catch { }
@@ -567,5 +568,27 @@ namespace SilverPalaceArabicTools
         public string game_version { get; set; }
         public string installed_at { get; set; }
         public List<string> files { get; set; }
+    }
+
+    public static class JsonHelper
+    {
+        public static T Deserialize<T>(string json)
+        {
+            var ser = new DataContractJsonSerializer(typeof(T));
+            using (var ms = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+            {
+                return (T)ser.ReadObject(ms);
+            }
+        }
+
+        public static string Serialize<T>(T obj)
+        {
+            var ser = new DataContractJsonSerializer(typeof(T));
+            using (var ms = new MemoryStream())
+            {
+                ser.WriteObject(ms, obj);
+                return Encoding.UTF8.GetString(ms.ToArray());
+            }
+        }
     }
 }
